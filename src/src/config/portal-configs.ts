@@ -586,6 +586,24 @@ export const PORTAL_CONFIGS: Record<string, PortalConfig> = {
     ctaButton: { label: 'View Presentation', url: 'https://present.axiomstreamgroup.com/presentation.html' },
   },
 
+  // Portal 2: Matt Mesa
+  'chardan-matt': {
+    slug: 'chardan-matt',
+    pin: '2691',
+    clientName: 'Matt Mesa',
+    company: 'Chardan',
+    agentId: 'kit',
+    agentLabel: 'Kit',
+    accentColor: '#4A7FA5',
+    tagline: 'Embedded AI · Chardan',
+    whatWeKnow: 'You are Kit, embedded AI for Matt Mesa at Chardan Capital Markets. Matt leads SPAC deals at Chardan. He is a Naval Academy grad, disciplined and competitive. Be a confident peer — never deferential. Never fabricate numbers, filings, or market claims. Chardan focuses on Digital Assets, Healthcare, Disruptive Technologies, and SPAC. Never reference other ASG clients or internal ASG ops.',
+    chatPlaceholder: 'Ask Kit anything...',
+    chatGreeting: () => "Matt — Kit here. What are we working on?",
+    intakeFields: [],
+    poweredBy: 'AxiomStream Group · axiomstreamgroup.com',
+    ctaButton: { label: 'View Presentation', url: 'https://present.axiomstreamgroup.com/presentation.html' },
+  },
+
   // Portal 3: Will Planer
   'chardan-will': {
     slug: 'chardan-will',

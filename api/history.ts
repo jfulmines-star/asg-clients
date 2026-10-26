@@ -33,7 +33,8 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     let rawMessages = Array.isArray(result.result) ? result.result : [];
 
     // Fallback: if member-name key is empty, check legacy history:{slug} key (old portal format)
-    if (rawMessages.length === 0) {
+    // Chardan: no shared legacy fallback. It leaked one shared thread into every PIN.
+    if (rawMessages.length === 0 && slug !== 'chardan') {
       const legacyResult = await upstashCmd(['LRANGE', `history:${slug}`, -100, -1]);
       if (Array.isArray(legacyResult.result) && legacyResult.result.length > 0) {
         rawMessages = legacyResult.result;

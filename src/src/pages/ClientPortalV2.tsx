@@ -1149,11 +1149,16 @@ export default function ClientPortalV2({ config }: { config: PortalConfig }) {
 
   // Pre-load history at top level so ChatSection always has it on mount
   const [preloadedHistory, setPreloadedHistory] = useState<{ role: string; content: string }[] | null>(null)
+  // Load only after PIN unlock, keyed to the resolved member. Pre-unlock loads used the shared base identity and leaked shared history into every PIN.
   useEffect(() => {
+    if (!unlocked) return
+    let cancelled = false
+    setPreloadedHistory(null)
     const memberName = (config as any).memberName || config.clientName
     fetch(`/api/history?slug=${encodeURIComponent(config.slug)}&member=${encodeURIComponent(memberName)}`)
       .then(r => r.ok ? r.json() : null)
       .then(d => {
+        if (cancelled) return
         if (d) {
           const msgs = (d.messages || d.history || []).slice(-60)
           setPreloadedHistory(msgs.map((m: any) => ({ role: m.role === 'agent' ? 'assistant' : m.role, content: m.content })))
@@ -1161,8 +1166,9 @@ export default function ClientPortalV2({ config }: { config: PortalConfig }) {
           setPreloadedHistory([])
         }
       })
-      .catch(() => setPreloadedHistory([]))
-  }, [config.slug])
+      .catch(() => { if (!cancelled) setPreloadedHistory([]) })
+    return () => { cancelled = true }
+  }, [config.slug, unlocked])
 
   // On unlock, load saved context
   useEffect(() => {

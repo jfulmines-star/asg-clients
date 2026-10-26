@@ -14,13 +14,15 @@ function getTheme(mode: string) {
 const FONT_SIZE: Record<string, number> = { sm: 13, md: 15, lg: 18 }
 const DEFAULT_TV = { BG: '#0A0B0D', SURFACE: '#12151A', BORDER: '#1E2530', GRAY: '#5A6272', LIGHT_GRAY: '#8B95A8' }
 
-function storageKey(slug: string) { return `asg-portal-v2-${slug}` }
-function loadContext(slug: string) {
-  try { const s = localStorage.getItem(storageKey(slug)); return s ? JSON.parse(s) : null } catch { return null }
+function storageKey(slug: string, member?: string) {
+  return member ? `asg-portal-v2-${slug}-${member.toLowerCase().replace(/\s+/g, '-')}` : `asg-portal-v2-${slug}`
 }
-function saveContext(slug: string, fields: Record<string, unknown>) {
+function loadContext(slug: string, member?: string) {
+  try { const s = localStorage.getItem(storageKey(slug, member)); return s ? JSON.parse(s) : null } catch { return null }
+}
+function saveContext(slug: string, fields: Record<string, unknown>, member?: string) {
   const data = { fields, savedAt: new Date().toISOString() }
-  localStorage.setItem(storageKey(slug), JSON.stringify(data))
+  localStorage.setItem(storageKey(slug, member), JSON.stringify(data))
 }
 
 // ─── Message renderer ───────────────────────────────────────────────────────
@@ -1170,10 +1172,11 @@ export default function ClientPortalV2({ config }: { config: PortalConfig }) {
     return () => { cancelled = true }
   }, [config.slug, unlocked])
 
-  // On unlock, load saved context
+  // On unlock, load saved context — scoped per member so shared-portal PINs never see each other's intake data
   useEffect(() => {
     if (!unlocked) return
-    const ctx = loadContext(config.slug)
+    const memberName = (config as any).memberName || config.clientName
+    const ctx = loadContext(config.slug, memberName)
     if (ctx) { setSavedContext(ctx); setIntakeSaved(true); setFields(ctx.fields) }
     if (config.intakeFields.length === 0 || ctx) setSection('chat')
   }, [unlocked])
@@ -1210,7 +1213,8 @@ export default function ClientPortalV2({ config }: { config: PortalConfig }) {
   }
   function handleSaveIntake(e: React.FormEvent) {
     e.preventDefault()
-    saveContext(config.slug, fields)
+    const memberName = (config as any).memberName || config.clientName
+    saveContext(config.slug, fields, memberName)
     const ctx = { fields, savedAt: new Date().toISOString() }
     setSavedContext(ctx); setIntakeSaved(true); setSection('chat')
   }

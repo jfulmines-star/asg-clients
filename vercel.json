@@ -1,6 +1,7 @@
 {
   "buildCommand": "npm run build",
   "rewrites": [
+    { "source": "/fns/qbkanban", "destination": "https://mc.axiomstreamgroup.com/projects/28bc6fbf-1b12-4fcf-a755-c1398cb5287d" },
     { "source": "/api/(.*)", "destination": "/api/$1" },
     { "source": "/shield-video", "destination": "/shield-video/index.html" },
     { "source": "/shield-video/(.*)", "destination": "/shield-video/$1" },

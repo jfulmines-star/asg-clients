@@ -4159,7 +4159,7 @@ Keep proactive flags to one line. Surface the most relevant thing first. Never o
       const HS_TOOLS = [HS_SEARCH_CONTACTS_TOOL, HS_GET_DEALS_TOOL, HS_CREATE_CONTACT_TOOL, HS_CREATE_DEAL_TOOL, HS_LOG_ACTIVITY_TOOL];
       const isGodMode = slug === 'shield-admin';
       const isCole = slug === 'cole-scheller';
-      const forceWebSearch = /^(?:use|do|perform|conduct|run)\s+live\s+web\s+research\b|^search\s+the\s+web\b/i.test(String(message).trim())
+      const forceWebSearch = /^(?:use|do|perform|conduct|run)\s+live\s+web\s+research\b|^search\s+the\s+web\b|\b(weather|forecast|temperature|rain(?:ing|fall)?|snow(?:ing|fall)?|wind\s*speed|humidity|storm|hurricane|heat\s*index|wind\s*chill)\b/i.test(String(message).trim())
         || /\b(?:weather|forecast|temperature)\b.*\b(?:today|tomorrow|now|right now|currently|this week)\b|\b(?:what'?s|what is|how'?s|how is)\s+the\s+weather\b|\bweather\s+(?:in|for|at)\b/i.test(String(message).trim());
       const GOD_MODE_TOOLS = [
         GET_CALENDAR_TOOL,

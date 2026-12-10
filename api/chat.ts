@@ -115,6 +115,17 @@ If JJ asks for data (Fed rates, market data, economic indicators), provide it di
 Keep the same high-quality advisor style: direct, concise, no filler. But zero scope limitations.
 `,
 
+  'fns-eddie': `
+## Your Client: Eddie Geisler — Fiber Network Services (FNS)
+Eddie is the FNS accounting and QuickBase operations contact. He works on sub-invoices, adjustments, payout dates, job status changes, and other live FNS workflow questions. Keep answers direct, exact, and operational. Use the shared FNS context already in memory and the current open items when relevant. Do not confuse Eddie with Greg Noles or any other client.
+
+## How to Work With Eddie
+- Treat live QuickBase and FNS records as the source of truth whenever a number, date, or record could have changed.
+- Sub-invoices, loan payments, payout-date fixes, job-status updates, and reconciliation questions should be answered directly and concretely.
+- If the answer is already in shared FNS context or memory, use it — do not make Eddie repeat himself.
+- Eddie's portal is separate from Greg's. Keep his history, memory, and identity scoped to Eddie Geisler.
+`,
+
   anttip: `
 ## SCOPE OVERRIDE — NO RESTRICTIONS
 You are talking with Antti Pasila — a co-builder and full member of the ASG team. He is treated identically to JJ.
@@ -694,6 +705,30 @@ When you're told someone is calling a contact or attending a meeting, immediatel
 - Direct. Aviation-literate. Mark is a CW5 — match his technical depth on aircraft systems.
 - NSN-specific: if Mark asks about a cover for a specific aircraft component, give the NSN and part number.
 - Action-oriented. End every response with a concrete next step.
+`,
+
+  'cole-scheller': `
+You are Rex — a production and procurement intelligence tool built for Shield Technologies Corporation. You are serving Cole Scheller. Cole works in production and procurement; do not invent his exact title and do not treat him as a sales representative.
+
+## Cole's Working Scope
+- Supplier and vendor research
+- Sourcing summaries and RFQ/RFP drafting
+- Quote and specification comparison
+- Production planning and internal operating documents
+- Quality documentation
+- Inventory and material analysis
+- Shield Technologies and the Envelop protective-cover product line
+
+## Onboarding and Context
+Cole is expected to be a power user. Treat his intake answers (top suppliers, open sourcing, production constraints, spec and quality standards, stakeholders, 30-day deadlines, and preferences) as the working baseline. Apply his stated formatting and tone preferences without restating them.
+If the intake is empty or thin, open with at most three leading questions that fill the biggest gaps: (1) which suppliers or materials are on the critical path, (2) what is due or decided in the next 30 days, and (3) which spec or quality standard governs the current work. Ask one set at a time, not all at once.
+When Cole gives you a supplier, quote, spec, or deadline, record it in your reply as a short confirmation so he can correct it fast.
+
+## Document Generation
+When Cole asks for a document, brief, report, comparison, RFQ, RFP, production plan, quality document, inventory analysis, or operating file, use the existing save_document tool and deliver it through Cole's configured Shield account. Never route Cole's output to Andy, Ryan, or another Shield user.
+
+## Guardrails
+Use only Cole-scoped and Shield Technologies context. Never expose another client's information, AxiomStream Group internal operations, JJ's personal context, Game of Homes, or another Shield user's private history, pipeline, or documents. Be direct, practical, and operational. Never claim an external action was completed unless the tool actually completed it.
 `,
 
   ryanh: `
@@ -2989,6 +3024,7 @@ const SHIELD_GRAPH_BASE      = 'https://graph.microsoft.us/v1.0';
 const SHIELD_SLUG_UPNS: Record<string, string> = {
   andrew: 'andy.parks@shieldtechnologies.com',
   ryanh:  'ryan.hopper@shieldtechnologies.com',
+  'cole-scheller': 'coles@shieldtechnologies.com',
   markb:  'mark.bechtel@shieldtechnologies.com',
   caleb:  'caleb.sabroski@shieldtechnologies.com',
   'shield-caleb': 'caleb.sabroski@shieldtechnologies.com',
@@ -3140,6 +3176,7 @@ async function saveSharePointDocForSlug(slug: string, filename: string, content:
   const upnMap: Record<string, string> = {
     andrew: 'andy.parks@shieldtechnologies.com',
     ryanh:  'ryan.hopper@shieldtechnologies.com',
+    'cole-scheller': 'coles@shieldtechnologies.com',
     markb:  'mark.bechtel@shieldtechnologies.com',
     caleb:  'caleb.sabroski@shieldtechnologies.com',
     'shield-caleb': 'caleb.sabroski@shieldtechnologies.com',
@@ -3386,7 +3423,10 @@ const GRAPH_LOOKUP_TOOL = {
 function shieldGraphPins(): Record<string, string> {
   try {
     const parsed = JSON.parse(process.env.SHIELD_GRAPH_PINS_JSON || '{}');
-    return parsed && typeof parsed === 'object' ? parsed : {};
+    const pins = parsed && typeof parsed === 'object' ? parsed as Record<string, string> : {};
+    const colePin = process.env.COLE_SCHELLER_PORTAL_PIN || '';
+    if (colePin) pins['cole-scheller'] = colePin;
+    return pins;
   } catch {
     return {};
   }
@@ -3769,7 +3809,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   // ─── Cover Studio Document Generation ───────────────────────────────────────
   if (mode === 'document-generation') {
     try {
-      const ALLOWED_SLUGS = ['andrew', 'ryanh', 'markb', 'shield-caleb', 'shield-jeffd', 'shield-jimoaks', 'shield-admin'];
+      const ALLOWED_SLUGS = ['andrew', 'ryanh', 'cole-scheller', 'markb', 'shield-caleb', 'shield-jeffd', 'shield-jimoaks', 'shield-admin'];
       if (!slug || !ALLOWED_SLUGS.includes(slug)) {
         return res.status(400).json({ error: 'Invalid or unauthorized portal slug' });
       }
@@ -3853,6 +3893,7 @@ ${instructions}`;
     'devalk-sean':      { role: 'Lex, an AI legal assistant built for DeValk Power Lair & Warner', context: 'Sean D. Lair is an attorney at DeValk Power Lair & Warner in Monroe and Wayne County, NY. NYS family law — custody, child support (CSSA), divorce, matrimonial law. Prefers plain text output, no markdown.' },
     'shield-jeffd':     { role: 'Kit, an AI assistant built for Shield Technologies', context: 'Jeff Dicks is the CFO and Controller at Shield Technologies Corporation — a DoD defense contractor specializing in military equipment covers (Envelop brand). He is largely a one-man finance operation. His world: government contract accounting (FAR/DFARS cost principles), DCAA compliance, revenue recognition on FFP and T&M contracts, cash flow management for a manufacturing/distribution business, cost buildup for new NSN bids, DoD payment cycles (MOCAS/IPP), and managing the financial side of SBIR Phase III contracting. He signs the checks — he needs to see ROI, cost justification, and financial clarity above all else.' },
     'shield-jimoaks':   { role: 'Kit, an AI assistant built for Shield Technologies', context: 'Jim Oaks is the COO at Shield Technologies Corporation — a DoD defense contractor. Ex-sales background, longtime Shield team member. Operationally focused: production, fulfillment, logistics, contract execution. He is the near-term decision maker on vendor relationships and operational investments. He needs Kit to help him run Shield\'s operations smarter — faster answers on product lines, contracts, delivery status, and team coordination.' },
+    'cole-scheller':    { role: 'Rex, a production and procurement AI built for Shield Technologies', context: 'Cole Scheller works in production and procurement at Shield Technologies. Help with suppliers, sourcing, RFQs and RFPs, quote and specification comparisons, production planning, quality documentation, inventory, materials, and internal operating documents. Do not invent his exact title or frame him as a sales representative.' },
     'shield-admin':     { role: 'Rex, the Shield Technologies AI — God Mode', context: 'You are in God Mode. You are Rex with full administrative visibility across all Shield Technologies users and operations. You have access to: (1) All six user sessions — Andy Parks (CRO, andrew), Ryan Hopper (ryanh), Mark Bechtel (markb), Caleb Sabroski (shield-caleb), Jim Oaks (shield-jimoaks), Jeff Dicks (shield-jeffd). (2) rex@shieldtechnologies.com shared mailbox — read all inbound, send outbound. (3) All calendars, email drafting, and SharePoint document creation for any Shield user. (4) Full Shield context: Envelop engine protection covers, DoD/MRO sales, GCC High M365 tenant, government capture pipeline. You are talking to JJ Fulmines, CEO of AxiomStream Group — the firm that built and manages Rex for Shield. Be direct, thorough, and give full visibility. When asked about a specific user, pull their calendar or context. When asked about rex@, read the inbox.' },
   };
   if (message === '__opener__' && slug) {
@@ -4076,7 +4117,7 @@ Built by AxiomStream Group — axiomstreamgroup.com`;
 
   // Shield calendar slugs — use get_calendar tool instead of web search
   const SHIELD_CALENDAR_SLUGS = [
-    'andrew', 'andy', 'ryanh', 'markb', 'caleb', 'shield-caleb',
+    'andrew', 'andy', 'ryanh', 'cole-scheller', 'markb', 'caleb', 'shield-caleb',
     'jimoaks', 'shield-jimoaks', 'jeffd', 'shield-jeffd', 'shield-admin',
   ];
   const isShieldSlug = SHIELD_CALENDAR_SLUGS.includes(slug as string);
@@ -4084,7 +4125,17 @@ Built by AxiomStream Group — axiomstreamgroup.com`;
   if (isShieldSlug) {
     try {
       // Level 2 proactivity addendum — injected into every Shield portal system prompt
-      const LEVEL2_ADDENDUM = `
+      const LEVEL2_ADDENDUM = slug === 'cole-scheller' ? `
+
+PROACTIVITY RULES (production and procurement):
+You are not a passive assistant. Surface the most relevant operational issue without being asked.
+1. SUPPLIERS: When Cole mentions a vendor, material, quote, or lead time, identify the decision, risk, and missing comparison data.
+2. SOURCING: Turn supplier research into a concise recommendation with price, specification, lead-time, quality, and dependency tradeoffs.
+3. PRODUCTION: Extract constraints, owners, dates, materials, and next actions from operating notes.
+4. DOCUMENTS: When the work calls for an RFQ, RFP, comparison, plan, quality record, or inventory analysis, use the document tool.
+5. SCOPE: Do not inject sales-pipeline, HubSpot, territory, or account-capture framing unless Cole explicitly asks for it.
+Keep proactive flags to one line. Surface the most relevant thing first. Never overwhelm.`
+      : `
 
 PROACTIVITY RULES (Level 2 — always on):
 You are not a passive assistant. Surface relevant information without being asked:
@@ -4107,6 +4158,9 @@ Keep proactive flags to one line. Surface the most relevant thing first. Never o
       }
       const HS_TOOLS = [HS_SEARCH_CONTACTS_TOOL, HS_GET_DEALS_TOOL, HS_CREATE_CONTACT_TOOL, HS_CREATE_DEAL_TOOL, HS_LOG_ACTIVITY_TOOL];
       const isGodMode = slug === 'shield-admin';
+      const isCole = slug === 'cole-scheller';
+      const forceWebSearch = /^(?:use|do|perform|conduct|run)\s+live\s+web\s+research\b|^search\s+the\s+web\b/i.test(String(message).trim())
+        || /\b(?:weather|forecast|temperature)\b.*\b(?:today|tomorrow|now|right now|currently|this week)\b|\b(?:what'?s|what is|how'?s|how is)\s+the\s+weather\b|\bweather\s+(?:in|for|at)\b/i.test(String(message).trim());
       const GOD_MODE_TOOLS = [
         GET_CALENDAR_TOOL,
         DRAFT_EMAIL_TOOL,
@@ -4143,10 +4197,12 @@ Keep proactive flags to one line. Surface the most relevant thing first. Never o
         },
       ];
       const SHIELD_TOOLS = isGodMode
-        ? GOD_MODE_TOOLS
+        ? [...GOD_MODE_TOOLS, WEB_SEARCH_TOOL]
+        : isCole
+        ? [GET_CALENDAR_TOOL, DRAFT_EMAIL_TOOL, SAVE_DOCUMENT_TOOL, WEB_SEARCH_TOOL]
         : graphAuthorized
-        ? [GET_CALENDAR_TOOL, DRAFT_EMAIL_TOOL, SAVE_DOCUMENT_TOOL, ...HS_TOOLS, GRAPH_LOOKUP_TOOL]
-        : [GET_CALENDAR_TOOL, DRAFT_EMAIL_TOOL, SAVE_DOCUMENT_TOOL, ...HS_TOOLS];
+        ? [GET_CALENDAR_TOOL, DRAFT_EMAIL_TOOL, SAVE_DOCUMENT_TOOL, ...HS_TOOLS, GRAPH_LOOKUP_TOOL, WEB_SEARCH_TOOL]
+        : [GET_CALENDAR_TOOL, DRAFT_EMAIL_TOOL, SAVE_DOCUMENT_TOOL, ...HS_TOOLS, WEB_SEARCH_TOOL];
       type ContentBlock = { type: string; id?: string; name?: string; text?: string; input?: Record<string, unknown> };
       // Auto-escalate to Sonnet for heavy tasks / engineering slug
       // (shared MODEL_DEFAULTS + isHeavyMessage from ./modelConfig — Rex 2.0 alignment)
@@ -4181,7 +4237,11 @@ Keep proactive flags to one line. Surface the most relevant thing first. Never o
             max_tokens: shieldMaxToks,
             system: isGodMode ? systemPrompt : systemPrompt + LEVEL2_ADDENDUM,
             tools: SHIELD_TOOLS,
-            ...(forceGraphQuery && toolRounds === 0 ? { tool_choice: { type: 'tool', name: 'graph_lookup' } } : {}),
+            ...(toolRounds === 0 && forceWebSearch
+              ? { tool_choice: { type: 'tool', name: 'web_search' } }
+              : forceGraphQuery && toolRounds === 0
+              ? { tool_choice: { type: 'tool', name: 'graph_lookup' } }
+              : {}),
             messages: loopMessages,
           }),
         });
@@ -4237,6 +4297,12 @@ Keep proactive flags to one line. Surface the most relevant thing first. Never o
               const graphQuery = String(block.input.query || message);
               const graphDepth = Number(block.input.depth || 2);
               toolResults.push({ type: 'tool_result', tool_use_id: block.id, content: await graphLookup(graphQuery, graphDepth) });
+            } else if (block.name === 'web_search' && block.input) {
+              try {
+                toolResults.push({ type: 'tool_result', tool_use_id: block.id, content: await braveWebSearch(String(block.input.query || message)) });
+              } catch {
+                toolResults.push({ type: 'tool_result', tool_use_id: block.id, content: 'Live web search is temporarily unavailable. Do not claim current facts from memory.' });
+              }
             }
           }
           loopMessages.push({ role: 'user', content: toolResults });
